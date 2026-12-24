@@ -31,9 +31,9 @@ An end-to-end, simulation-backed decision system linking **calibrated maritime c
 > | :--- | :---: | :---: | :---: |
 > | Constant base rate | `0.3087` (`0.000`) | `0.0356` (`0.000`) | `0.4252` (`0.000`) |
 > | **`news_only`** *(zero AIS!)* | `0.2734` (**`+0.1145`**) | `0.0339` (**`+0.0483`**) | `0.3353` (**`+0.2115`**) |
-> | `deficit_only` | `0.0214` (`+0.9308`) | `0.0266` (`+0.2526`) | `0.0710` (`+0.8330`) |
+> | `deficit_only` | **`0.0209` (`+0.9324`)** | **`0.0266` (`+0.2526`)** | **`0.0710` (`+0.8330`)** |
 > | `deficit_plus_gscpi` | `0.0214` (`+0.9308`) | `0.0268` (`+0.2462`) | `0.0739` (`+0.8262`) |
-> | **`full_with_news`** | **`0.0211` (`+0.9317`)** | `0.0267` (`+0.2487`) | `0.0719` (`+0.8310`) |
+> | `full_with_news` | `0.0211` (`+0.9317`) | `0.0267` (`+0.2487`) | `0.0719` (`+0.8310`) |
 
 ### 3. Resilient Supplier & Inventory Optimization (`R = 60` CRN reps vs. Tuned Frozen `P2b` 50/50)
 | Scenario | Role | `P2b` Mean | `P3` Mean | `ΔMean` | `P2b CVaR₉₅` | **`P3 CVaR₉₅`** | **`ΔCVaR₉₅` (95% Boot CI)** |
