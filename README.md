@@ -1,5 +1,7 @@
 # AI-Driven Supply Chain Risk Prediction & Resilient Supplier/Inventory Optimization
 
+A working link of our model/Project : https://ai-supply-chain-resilience-n6u3yucufpnoedg6h2frdw.streamlit.app/
+
 An end-to-end, simulation-backed decision system linking **calibrated maritime chokepoint disruption prediction** (IMF PortWatch + lagged NY Fed GSCPI + optional GDELT BigQuery news hook) with **asset-health-driven spare-parts demand** (NASA C-MAPSS `FD001` + zero-leakage Mondrian CQR) inside a weekly rolling-horizon **two-stage `CVaR₉₅` supplier & inventory optimizer** (`SciPy HiGHS`).
 
 > **Data Provenance:** IMF PortWatch daily chokepoint transits (`2019-01-01` → `2026-12-20`), NY Fed GSCPI (`1998-01` → `2026-11`), and NASA C-MAPSS `FD001` trajectories are **real public datasets**. Plant BOM, supplier costs/capacities, and baseline ocean-freight lead times are **semi-synthetic** and explicitly swept across sensitivity grids.
