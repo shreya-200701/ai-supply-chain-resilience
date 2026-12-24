@@ -1,0 +1,9 @@
+-r requirements.txt
+pytest>=8.0
+lightgbm>=4.5
+mapie>=1.0
+# Optional offline GDELT BigQuery backfill:
+# google-cloud-bigquery>=3.25
+# Optional offline zero-shot comparison:
+# transformers>=4.45
+# torch>=2.4

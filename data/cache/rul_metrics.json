@@ -1,0 +1,85 @@
+{
+  "split": {
+    "seed": 20261224,
+    "train_units": 60,
+    "calib_units": 20,
+    "sim_units": 20,
+    "n_active_sensors": 15,
+    "active_sensors": [
+      "s2",
+      "s3",
+      "s4",
+      "s6",
+      "s7",
+      "s8",
+      "s9",
+      "s11",
+      "s12",
+      "s13",
+      "s14",
+      "s15",
+      "s17",
+      "s20",
+      "s21"
+    ],
+    "n_features": 91,
+    "rul_cap": 125.0
+  },
+  "official_test_fd001": {
+    "n_units": 100,
+    "rmse_capped125": 18.652867017777268,
+    "mae_capped125": 13.440263595775761,
+    "nasa_score_capped125": 620.0725163703538,
+    "rmse_raw": 19.840976766806758,
+    "nasa_score_raw": 698.6929786727723,
+    "cqr80_coverage_capped": 0.81,
+    "cqr80_mean_width": 44.02851714268666,
+    "cqr90_coverage_capped": 0.9,
+    "cqr90_mean_width": 54.133556097838685
+  },
+  "unseen_sim_20units": {
+    "rmse_capped125": 19.236553278481896,
+    "mae_capped125": 13.39720198732122,
+    "cqr80_pooled_coverage_capped": 0.7390770741286206,
+    "cqr90_pooled_coverage_capped": 0.8836524300441826,
+    "cqr80_action_window": {
+      "n_units": 20,
+      "n_rows": 920,
+      "pooled_coverage": 0.8793478260869565,
+      "unit_mean_coverage": 0.8793478260869566,
+      "unit_min_coverage": 0.10869565217391304,
+      "unit_median_coverage": 1.0,
+      "mean_width_cycles": 42.04262704644615
+    },
+    "cqr90_action_window": {
+      "n_units": 20,
+      "n_rows": 920,
+      "pooled_coverage": 0.9456521739130435,
+      "unit_mean_coverage": 0.9456521739130433,
+      "unit_min_coverage": 0.34782608695652173,
+      "unit_median_coverage": 1.0,
+      "mean_width_cycles": 52.741478182890084
+    },
+    "mondrian_margins_80": {
+      "q_active": 10.855449897243481,
+      "q_plateau": 1.3926125682715387,
+      "q_global": 6.8193597795444205,
+      "cutoff": 105.0
+    },
+    "mondrian_margins_90": {
+      "q_active": 12.667090094384477,
+      "q_plateau": 2.9793735847925533,
+      "q_global": 9.293963164293826,
+      "cutoff": 105.0
+    },
+    "mapie_global_cqr80_comparison": {
+      "cqr80_sim_pooled_cov": 0.6750122729504173,
+      "cqr80_sim_action_win_cov": 0.6086956521739131,
+      "cqr80_sim_action_win_width": 31.99436514408403
+    },
+    "action_window_cycles": [
+      15.0,
+      60.0
+    ]
+  }
+}

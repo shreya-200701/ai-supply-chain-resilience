@@ -1,0 +1,46 @@
+{
+  "n_reps_main": 60,
+  "n_reps_abl": 40,
+  "n_reps_rho": 40,
+  "n_reps_heat": 25,
+  "n_scenarios_lp": 40,
+  "horizon_weeks": 12,
+  "risk_lambda": 0.5,
+  "cvar_alpha": 0.95,
+  "p2b_calibration": {
+    "best_primary_share": 0.5,
+    "grid_results": [
+      {
+        "primary_share": 0.9,
+        "mean_cost": 4009.1825000000003,
+        "cvar95": 5705.59,
+        "score": 4857.3862500000005
+      },
+      {
+        "primary_share": 0.8,
+        "mean_cost": 3922.7334800000003,
+        "cvar95": 5187.360000000001,
+        "score": 4555.046740000001
+      },
+      {
+        "primary_share": 0.7,
+        "mean_cost": 3832.987455,
+        "cvar95": 4985.359399999999,
+        "score": 4409.1734275
+      },
+      {
+        "primary_share": 0.6,
+        "mean_cost": 3752.784359999999,
+        "cvar95": 4609.139999999999,
+        "score": 4180.9621799999995
+      },
+      {
+        "primary_share": 0.5,
+        "mean_cost": 3636.65,
+        "cvar95": 4487.625,
+        "score": 4062.1375
+      }
+    ]
+  },
+  "runtime_seconds": 2197.9
+}

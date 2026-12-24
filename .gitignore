@@ -1,0 +1,31 @@
+# Python data / raw caches
+data/raw/
+data/processed/
+*.xlsx
+*.zip
+*.tar.gz
+
+# Keep lightweight precomputed caches for Streamlit Cloud
+!data/cache/
+!data/cache/**
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*credentials*.json
+
+# Python / testing / notebooks
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

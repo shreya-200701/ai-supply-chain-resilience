@@ -1,0 +1,68 @@
+# Event registry separating risk-prediction backtests from stress-only & calm controls.
+# PortWatch `portid` values verified directly against data/raw/portwatch_chokepoints_daily.csv (2026-12-24).
+
+prediction_events:
+  - id: "red_sea"
+    name: "Red Sea / Bab el-Mandeb Crisis"
+    role: "core_backtest"
+    portids: ["chokepoint4", "chokepoint1"]
+    chokepoint_names_hint: ["Bab el-Mandeb Strait", "Suez Canal"]
+    cluster_id: "red_sea_suez_2023_24"   # Treat correlated corridors as 1 macro episode!
+    onset_approx: "2023-11-19"
+    eval_start: "2023-09-01"
+    eval_end: "2024-12-31"
+    disruption_type: "geopolitical_diversion"
+    notes: "Prolonged corridor diversion; Cape of Good Hope rerouting adds ~10–20+ days per leg."
+
+  - id: "panama_drought"
+    name: "Panama Canal Drought"
+    role: "core_backtest"
+    portids: ["chokepoint2"]
+    chokepoint_names_hint: ["Panama Canal"]
+    cluster_id: "panama_drought_2023_24"
+    onset_approx: "2023-07-01"
+    eval_start: "2023-04-01"
+    eval_end: "2024-12-31"
+    disruption_type: "climate_capacity_constraint"
+    notes: "Slow-onset hydrology restriction; distinct causal archetype from conflict."
+
+  - id: "hormuz_2026"
+    name: "Strait of Hormuz Crisis (2026)"
+    role: "held_out_final_test"
+    portids: ["chokepoint6"]
+    chokepoint_names_hint: ["Strait of Hormuz"]
+    cluster_id: "hormuz_2026"
+    onset_approx: "2026-02-28"
+    eval_start: "2025-12-01"
+    eval_end: "2026-12-20"
+    disruption_type: "geopolitical_blockage"
+    caveats:
+      - "Dark-AIS tanker disabling may overstate the measured total transit drop; inspect n_container and n_cargo separately from n_tanker/n_total."
+      - "Leakage-free ONLY if the pinned offline LLM extractor has a verified training cutoff strictly before 2026-02-28."
+
+stress_only_events:
+  - id: "ever_given_2021"
+    name: "Suez Canal Ever Given Blockage (2021)"
+    role: "optimizer_stress_only"
+    portids: ["chokepoint1"]
+    chokepoint_names_hint: ["Suez Canal"]
+    event_start: "2021-03-23"
+    event_end: "2021-03-29"
+    disruption_type: "unwarned_acute_accident"
+    notes: "No ex-ante news warning; cleared in ~6 days. Excluded from 1–2 week predictor scoring; used strictly to stress-test reactive optimizer resilience."
+
+controls:
+  - id: "calm_2019"
+    name: "Normal Baseline (2019)"
+    role: "calm_year_insurance_premium"
+    eval_start: "2019-01-01"
+    eval_end: "2019-12-31"
+    notes: "Used to measure P3's exact resilience cost premium when no major chokepoint shock occurs."
+
+excluded_from_core:
+  - id: "taiwan_eq_2024"
+    reason: "Upstream semiconductor fab shock; minimal direct maritime chokepoint transit drop in PortWatch."
+  - id: "dataco_dataset"
+    reason: "Retail/parcel shipping (0–6 days); delay ratios do not transfer convincingly to ocean freight."
+  - id: "lightningrod_2604_01298"
+    reason: "Country x product 1-month index jump task (452-question test split); cited strictly as related work."

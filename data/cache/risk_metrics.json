@@ -1,0 +1,523 @@
+{
+  "has_real_news_features": true,
+  "news_status": "ACTIVE (50,000 real GDELT BigQuery <PAGE_TITLE> headlines, weekly-deduped, 2023-04..2026-11)",
+  "n_chokepoints_modeled": 25,
+  "splits": {
+    "train_end": "2023-06-15",
+    "embargo_1_days": 16,
+    "val_window": "2023-07-01..2025-11-15",
+    "embargo_2_days": 16,
+    "test_window": "2025-12-01..2026-12-06"
+  },
+  "models": {
+    "deficit_only": {
+      "features": [
+        "deficit",
+        "ratio_slope_4w"
+      ],
+      "val_2023_2025_active": {
+        "n": 3075,
+        "pos_rate": 0.15577235772357723,
+        "brier": 0.02554,
+        "brier_base": 0.14226,
+        "bss": 0.8205,
+        "ece": 0.00941
+      },
+      "val_2023_2025_onset_only": {
+        "n": 2624,
+        "pos_rate": 0.018292682926829267,
+        "brier": 0.01654,
+        "brier_base": 0.01798,
+        "bss": 0.0802,
+        "ece": 0.0108
+      },
+      "test_2026_active": {
+        "n": 1325,
+        "pos_rate": 0.23547169811320753,
+        "brier": 0.04302,
+        "brier_base": 0.20059,
+        "bss": 0.7855,
+        "ece": 0.01498
+      },
+      "test_2026_onset_only": {
+        "n": 1029,
+        "pos_rate": 0.031098153547133137,
+        "brier": 0.03055,
+        "brier_base": 0.03039,
+        "bss": -0.0053,
+        "ece": 0.02138
+      },
+      "hormuz_2026_held_out_active": {
+        "n": 53,
+        "pos_rate": 0.9245283018867925,
+        "brier": 0.0869,
+        "brier_base": 0.76275,
+        "bss": 0.8861,
+        "ece": 0.10559
+      },
+      "reliability_val_plus_test": [
+        {
+          "bin_mid": 0.0625,
+          "mean_pred": 0.014311589340774087,
+          "frac_pos": 0.014047410008779631,
+          "count": 3417
+        },
+        {
+          "bin_mid": 0.1875,
+          "mean_pred": 0.17666897068691287,
+          "frac_pos": 0.2154696132596685,
+          "count": 181
+        },
+        {
+          "bin_mid": 0.3125,
+          "mean_pred": 0.30612384056306263,
+          "frac_pos": 0.425,
+          "count": 80
+        },
+        {
+          "bin_mid": 0.4375,
+          "mean_pred": 0.4384120132090207,
+          "frac_pos": 0.5609756097560976,
+          "count": 41
+        },
+        {
+          "bin_mid": 0.5625,
+          "mean_pred": 0.5586332838051401,
+          "frac_pos": 0.6060606060606061,
+          "count": 33
+        },
+        {
+          "bin_mid": 0.6875,
+          "mean_pred": 0.6942856881649845,
+          "frac_pos": 0.8604651162790697,
+          "count": 43
+        },
+        {
+          "bin_mid": 0.8125,
+          "mean_pred": 0.8229798156567467,
+          "frac_pos": 0.8524590163934426,
+          "count": 61
+        },
+        {
+          "bin_mid": 0.9375,
+          "mean_pred": 0.9806037247325003,
+          "frac_pos": 0.9889705882352942,
+          "count": 544
+        }
+      ]
+    },
+    "deficit_plus_gscpi": {
+      "features": [
+        "deficit",
+        "ratio_slope_4w",
+        "gscpi_lag1m"
+      ],
+      "val_2023_2025_active": {
+        "n": 3075,
+        "pos_rate": 0.15577235772357723,
+        "brier": 0.02798,
+        "brier_base": 0.14226,
+        "bss": 0.8033,
+        "ece": 0.02086
+      },
+      "val_2023_2025_onset_only": {
+        "n": 2624,
+        "pos_rate": 0.018292682926829267,
+        "brier": 0.01576,
+        "brier_base": 0.01798,
+        "bss": 0.1236,
+        "ece": 0.00312
+      },
+      "test_2026_active": {
+        "n": 1325,
+        "pos_rate": 0.23547169811320753,
+        "brier": 0.04324,
+        "brier_base": 0.20059,
+        "bss": 0.7844,
+        "ece": 0.01497
+      },
+      "test_2026_onset_only": {
+        "n": 1029,
+        "pos_rate": 0.031098153547133137,
+        "brier": 0.03051,
+        "brier_base": 0.03039,
+        "bss": -0.0039,
+        "ece": 0.021
+      },
+      "hormuz_2026_held_out_active": {
+        "n": 53,
+        "pos_rate": 0.9245283018867925,
+        "brier": 0.08874,
+        "brier_base": 0.76275,
+        "bss": 0.8837,
+        "ece": 0.10731
+      },
+      "reliability_val_plus_test": [
+        {
+          "bin_mid": 0.0625,
+          "mean_pred": 0.012166146229731665,
+          "frac_pos": 0.018030910131654265,
+          "count": 3494
+        },
+        {
+          "bin_mid": 0.1875,
+          "mean_pred": 0.17594323215080165,
+          "frac_pos": 0.2671232876712329,
+          "count": 146
+        },
+        {
+          "bin_mid": 0.3125,
+          "mean_pred": 0.30548542012660074,
+          "frac_pos": 0.5238095238095238,
+          "count": 63
+        },
+        {
+          "bin_mid": 0.4375,
+          "mean_pred": 0.4387766951815418,
+          "frac_pos": 0.625,
+          "count": 40
+        },
+        {
+          "bin_mid": 0.5625,
+          "mean_pred": 0.5663479241111298,
+          "frac_pos": 0.7428571428571429,
+          "count": 35
+        },
+        {
+          "bin_mid": 0.6875,
+          "mean_pred": 0.6943498747685606,
+          "frac_pos": 0.8372093023255814,
+          "count": 43
+        },
+        {
+          "bin_mid": 0.8125,
+          "mean_pred": 0.825381904816599,
+          "frac_pos": 0.9393939393939394,
+          "count": 66
+        },
+        {
+          "bin_mid": 0.9375,
+          "mean_pred": 0.980455069449509,
+          "frac_pos": 0.9883040935672515,
+          "count": 513
+        }
+      ]
+    },
+    "full_with_news": {
+      "features": [
+        "deficit",
+        "ratio_slope_4w",
+        "gscpi_lag1m",
+        "news_count_log1p",
+        "news_severity_mean",
+        "news_high_sev_flag"
+      ],
+      "val_2023_2025_active": {
+        "n": 3075,
+        "pos_rate": 0.15577235772357723,
+        "brier": 0.02881,
+        "brier_base": 0.14226,
+        "bss": 0.7975,
+        "ece": 0.0225
+      },
+      "val_2023_2025_onset_only": {
+        "n": 2624,
+        "pos_rate": 0.018292682926829267,
+        "brier": 0.01596,
+        "brier_base": 0.01798,
+        "bss": 0.1122,
+        "ece": 0.00394
+      },
+      "test_2026_active": {
+        "n": 1325,
+        "pos_rate": 0.23547169811320753,
+        "brier": 0.04286,
+        "brier_base": 0.20059,
+        "bss": 0.7863,
+        "ece": 0.01447
+      },
+      "test_2026_onset_only": {
+        "n": 1029,
+        "pos_rate": 0.031098153547133137,
+        "brier": 0.03027,
+        "brier_base": 0.03039,
+        "bss": 0.004,
+        "ece": 0.01928
+      },
+      "hormuz_2026_held_out_active": {
+        "n": 53,
+        "pos_rate": 0.9245283018867925,
+        "brier": 0.07412,
+        "brier_base": 0.76275,
+        "bss": 0.9028,
+        "ece": 0.08793
+      },
+      "reliability_val_plus_test": [
+        {
+          "bin_mid": 0.0625,
+          "mean_pred": 0.01203191138065713,
+          "frac_pos": 0.018317115054378934,
+          "count": 3494
+        },
+        {
+          "bin_mid": 0.1875,
+          "mean_pred": 0.17589691369837282,
+          "frac_pos": 0.2708333333333333,
+          "count": 144
+        },
+        {
+          "bin_mid": 0.3125,
+          "mean_pred": 0.3069807502347544,
+          "frac_pos": 0.5223880597014925,
+          "count": 67
+        },
+        {
+          "bin_mid": 0.4375,
+          "mean_pred": 0.4375574174873846,
+          "frac_pos": 0.5952380952380952,
+          "count": 42
+        },
+        {
+          "bin_mid": 0.5625,
+          "mean_pred": 0.5680269572807335,
+          "frac_pos": 0.7647058823529411,
+          "count": 34
+        },
+        {
+          "bin_mid": 0.6875,
+          "mean_pred": 0.693251230332631,
+          "frac_pos": 0.8478260869565217,
+          "count": 46
+        },
+        {
+          "bin_mid": 0.8125,
+          "mean_pred": 0.8250199644339689,
+          "frac_pos": 0.9411764705882353,
+          "count": 68
+        },
+        {
+          "bin_mid": 0.9375,
+          "mean_pred": 0.9796722341296953,
+          "frac_pos": 0.9881188118811881,
+          "count": 505
+        }
+      ]
+    }
+  },
+  "gdelt_news_ablation_2023_2026": {
+    "window": "2023-04-01..2026-11-29",
+    "train_end": "2025-11-15",
+    "embargo_days": 16,
+    "test_window": "2025-12-01..2026-11-29",
+    "lanes": [
+      "chokepoint1",
+      "chokepoint2",
+      "chokepoint4",
+      "chokepoint5",
+      "chokepoint6"
+    ],
+    "n_train_rows": 680,
+    "n_test_rows": 260,
+    "models": {
+      "deficit_only": {
+        "features": [
+          "deficit",
+          "ratio_slope_4w"
+        ],
+        "test_2026_active": {
+          "n": 260,
+          "pos_rate": 0.5846153846153846,
+          "brier": 0.02085,
+          "brier_base": 0.30872,
+          "bss": 0.9324,
+          "ece": 0.03456
+        },
+        "test_2026_onset_only": {
+          "n": 110,
+          "pos_rate": 0.03636363636363636,
+          "brier": 0.0266,
+          "brier_base": 0.03559,
+          "bss": 0.2526,
+          "ece": 0.02231
+        },
+        "hormuz_2026_active": {
+          "n": 52,
+          "pos_rate": 0.9230769230769231,
+          "brier": 0.07102,
+          "brier_base": 0.42519,
+          "bss": 0.833,
+          "ece": 0.08674
+        }
+      },
+      "deficit_plus_gscpi": {
+        "features": [
+          "deficit",
+          "ratio_slope_4w",
+          "gscpi_lag1m"
+        ],
+        "test_2026_active": {
+          "n": 260,
+          "pos_rate": 0.5846153846153846,
+          "brier": 0.02136,
+          "brier_base": 0.30872,
+          "bss": 0.9308,
+          "ece": 0.03807
+        },
+        "test_2026_onset_only": {
+          "n": 110,
+          "pos_rate": 0.03636363636363636,
+          "brier": 0.02683,
+          "brier_base": 0.03559,
+          "bss": 0.2462,
+          "ece": 0.02122
+        },
+        "hormuz_2026_active": {
+          "n": 52,
+          "pos_rate": 0.9230769230769231,
+          "brier": 0.07392,
+          "brier_base": 0.42519,
+          "bss": 0.8262,
+          "ece": 0.09094
+        }
+      },
+      "news_only": {
+        "features": [
+          "news_count_log1p",
+          "news_severity_mean",
+          "news_high_sev_flag",
+          "news_tone_mean"
+        ],
+        "test_2026_active": {
+          "n": 260,
+          "pos_rate": 0.5846153846153846,
+          "brier": 0.27338,
+          "brier_base": 0.30872,
+          "bss": 0.1145,
+          "ece": 0.22654
+        },
+        "test_2026_onset_only": {
+          "n": 110,
+          "pos_rate": 0.03636363636363636,
+          "brier": 0.03387,
+          "brier_base": 0.03559,
+          "bss": 0.0483,
+          "ece": 0.02332
+        },
+        "hormuz_2026_active": {
+          "n": 52,
+          "pos_rate": 0.9230769230769231,
+          "brier": 0.33528,
+          "brier_base": 0.42519,
+          "bss": 0.2115,
+          "ece": 0.46588
+        }
+      },
+      "full_with_news": {
+        "features": [
+          "deficit",
+          "ratio_slope_4w",
+          "gscpi_lag1m",
+          "news_count_log1p",
+          "news_severity_mean",
+          "news_high_sev_flag",
+          "news_tone_mean"
+        ],
+        "test_2026_active": {
+          "n": 260,
+          "pos_rate": 0.5846153846153846,
+          "brier": 0.02107,
+          "brier_base": 0.30872,
+          "bss": 0.9317,
+          "ece": 0.0348
+        },
+        "test_2026_onset_only": {
+          "n": 110,
+          "pos_rate": 0.03636363636363636,
+          "brier": 0.02674,
+          "brier_base": 0.03559,
+          "bss": 0.2487,
+          "ece": 0.02365
+        },
+        "hormuz_2026_active": {
+          "n": 52,
+          "pos_rate": 0.9230769230769231,
+          "brier": 0.07185,
+          "brier_base": 0.42519,
+          "bss": 0.831,
+          "ece": 0.09676
+        }
+      }
+    }
+  },
+  "threshold_sensitivity": {
+    "onset_75": {
+      "n_episodes_total": 38,
+      "n_chokepoints_with_ep": 11,
+      "pos_rate_active": 0.0788
+    },
+    "onset_80": {
+      "n_episodes_total": 72,
+      "n_chokepoints_with_ep": 17,
+      "pos_rate_active": 0.1026
+    },
+    "onset_85": {
+      "n_episodes_total": 136,
+      "n_chokepoints_with_ep": 22,
+      "pos_rate_active": 0.1616
+    }
+  },
+  "episode_counts": {
+    "total_episodes_2019_2026": 72,
+    "chokepoints_affected": 17,
+    "core_events": [
+      {
+        "portid": "chokepoint1",
+        "portname": "Suez Canal",
+        "start": "2024-01-29",
+        "end": "2026-12-20",
+        "min_ratio": 0.523,
+        "status": "ongoing"
+      },
+      {
+        "portid": "chokepoint2",
+        "portname": "Panama Canal",
+        "start": "2023-11-13",
+        "end": "2024-06-03",
+        "min_ratio": 0.559,
+        "status": "recovered"
+      },
+      {
+        "portid": "chokepoint4",
+        "portname": "Bab el-Mandeb Strait",
+        "start": "2024-01-08",
+        "end": "2026-12-20",
+        "min_ratio": 0.364,
+        "status": "ongoing"
+      },
+      {
+        "portid": "chokepoint6",
+        "portname": "Strait of Hormuz",
+        "start": "2025-11-24",
+        "end": "2026-01-05",
+        "min_ratio": 0.667,
+        "status": "recovered"
+      },
+      {
+        "portid": "chokepoint6",
+        "portname": "Strait of Hormuz",
+        "start": "2026-01-19",
+        "end": "2026-02-09",
+        "min_ratio": 0.799,
+        "status": "recovered"
+      },
+      {
+        "portid": "chokepoint6",
+        "portname": "Strait of Hormuz",
+        "start": "2026-03-09",
+        "end": "2026-12-20",
+        "min_ratio": 0.015,
+        "status": "ongoing"
+      }
+    ]
+  }
+}

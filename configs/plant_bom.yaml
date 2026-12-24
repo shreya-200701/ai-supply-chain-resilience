@@ -1,0 +1,92 @@
+# Semi-synthetic plant, BOM, supplier, and simulator parameters.
+# Explicitly labeled semi-synthetic — all cost ratios and rerouting adders
+# are subjected to sensitivity sweeps in Days 15–16.
+
+simulation:
+  time_step_days: 7               # Weekly decision buckets (matches ocean-freight PO cadence)
+  horizon_weeks: 12               # H >= max(L_disrupted) + 2 wks (avoids Hormuz truncation!)
+  warmup_weeks: 8                 # Discarded before scoring metrics
+  eval_weeks: 52                  # Full 1-year evaluation window per scenario
+  replications: 200               # Common Random Numbers (CRN) replications
+  base_seed: 20261224
+  cycle_to_day_ratio: 1.0         # 1 C-MAPSS cycle = 1 operating day
+
+fleet:
+  n_machines: 25
+  cmapss_subset: "FD001"
+  split_by_unit_id:
+    train_units: 60               # train_FD001.txt units -> LightGBM quantile training
+    calib_units: 20               # train_FD001.txt units -> MAPIE v1+ CQR calibration
+    sim_units: 20                 # train_FD001.txt unseen units -> fleet bootstrap renewal
+  rul_max_cap: 125                # Standard C-MAPSS piecewise-linear RUL cap
+  cqr_action_window: [15, 60]     # True RUL range for unit-level coverage check
+
+skus:
+  # 3 shared critical spare-part SKUs mapped across the 25-machine fleet
+  - id: "SKU-A"
+    description: "High-pressure turbine seal assembly"
+    machines_count: 10
+    holding_cost_per_unit_week: 12.0
+    downtime_cost_per_unit_week: 420.0   # 35x weekly holding cost
+    pm_cost_per_event: 40.0
+    unit_cost_primary: 100.0
+    backup_unit_premium_pct: 0.22        # +22% unit cost vs Primary
+    backup_capacity_per_week: 4
+    expedite_unit_multiplier: 3.5        # 3.5x Primary unit cost
+    expedite_capacity_per_week: 3
+    primary_chokepoint: "bab_el_mandeb"  # Overridden per event scenario
+    backup_mode: "nearshore_alt_lane"
+
+  - id: "SKU-B"
+    description: "Compressor variable-vane actuator"
+    machines_count: 9
+    holding_cost_per_unit_week: 10.0
+    downtime_cost_per_unit_week: 300.0   # 30x weekly holding cost
+    pm_cost_per_event: 35.0
+    unit_cost_primary: 85.0
+    backup_unit_premium_pct: 0.20
+    backup_capacity_per_week: 4
+    expedite_unit_multiplier: 3.2
+    expedite_capacity_per_week: 3
+    primary_chokepoint: "panama"
+    backup_mode: "nearshore_alt_lane"
+
+  - id: "SKU-C"
+    description: "Precision bearing & shaft cartridge"
+    machines_count: 6
+    holding_cost_per_unit_week: 15.0
+    downtime_cost_per_unit_week: 525.0   # 35x weekly holding cost
+    pm_cost_per_event: 50.0
+    unit_cost_primary: 130.0
+    backup_unit_premium_pct: 0.25
+    backup_capacity_per_week: 3
+    expedite_unit_multiplier: 4.0
+    expedite_capacity_per_week: 2
+    primary_chokepoint: "hormuz"
+    backup_mode: "nearshore_alt_lane"
+
+lead_times_weeks:
+  # Explicit parametric ocean-freight lead times (DataCo dropped per v2.0 spec)
+  primary_normal_mean: 4.0        # ~28 days (Asia -> Europe / Americas ocean transit)
+  primary_normal_cv: 0.15
+  backup_normal_mean: 2.0         # ~14 days (nearshore / alternative corridor)
+  backup_normal_cv: 0.12
+  expedite_lag_lp: 1              # Conservative 1-week lag inside weekly LP (no zero-lag optimism)
+  expedite_lag_sim_days: 7        # Matched parity (sweepable to 3-5 days in sensitivity)
+  reroute_adder_weeks_default:
+    red_sea: 2.5                  # ~17.5 extra days (Cape of Good Hope diversion: +10 to +20+ days)
+    panama: 1.5                   # ~10.5 extra days (queue/slot constraint or alternate routing)
+    hormuz: 4.0                   # ~28 extra days (severe corridor blockage; swept 2-5 wks)
+    ever_given_stress: 2.0        # ~14 extra days (short blockage + congestion ripple)
+
+optimizer:
+  cvar_alpha: 0.95
+  risk_aversion_lambda: 0.5       # Swept in {0.0, 0.25, 0.5, 0.75, 1.0}
+  n_scenarios: 80                 # >= 4 tail scenarios averaged inside CVaR_0.95
+  backup_fixed_activation_fee: 0.0 # Optional toggle for MILP extension
+  p2b_static_split_grid: [0.9, 0.8, 0.7, 0.6, 0.5]  # Tuned ONLY on pre-test calibration regime
+
+copula:
+  family: "gaussian"              # Disclose zero tail dependence; Student-t (df=4) optional bonus
+  rho_latent_grid: [0.0, 0.3, 0.6, 0.9]
+  notes: "Keep marginal (p_P, p_B) strictly invariant across rho_latent; report realized P(D_B=1 | D_P=1)."
