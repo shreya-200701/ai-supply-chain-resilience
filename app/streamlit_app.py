@@ -531,29 +531,146 @@ def main() -> None:
             )
 
         st.markdown("")
-        with st.expander("Interactive what-if sandbox (runs live HiGHS LP on 8 CRN replications)"):
-            sc1, sc2, sc3 = st.columns(3)
-            lam_in = sc1.slider("Risk aversion λ (0 = mean, 1 = CVaR₉₅)", 0.0, 1.0, 0.5, 0.25)
-            add_in = sc2.slider("Disruption reroute adder ΔL (weeks)", 1.0, 5.0, 2.5, 0.5)
-            rho_in = sc3.slider("Supplier disruption correlation ρ", 0.0, 0.9, 0.3, 0.3)
-            if st.button("Run simulation", type="primary"):
+        with st.expander("Interactive what-if sandbox (test your own assumptions live with HiGHS LP)"):
+            st.markdown(
+                f"<div style='font-size:0.82rem;color:{STEEL};margin-bottom:0.65rem;'>"
+                "Adjust the real-world cost, delay, and supplier parameters below. "
+                "The solver runs <b>P0</b>, <b>P1</b>, your chosen static <b>P2b</b> split, and proposed <b>P3</b> "
+                "on identical random futures right in the browser (no precomputed shortcuts).</div>",
+                unsafe_allow_html=True,
+            )
+            r1a, r1b, r1c, r1d = st.columns(4)
+            sb_scen = r1a.selectbox(
+                "Scenario",
+                list(scen_opts.keys()),
+                format_func=lambda k: scen_opts[k],
+                index=list(scen_opts.keys()).index(sel),
+                key="sb_scen",
+            )
+            sb_lam = r1b.slider("Risk aversion λ", 0.0, 1.0, 0.5, 0.25, help="0 = average cost only, 1 = worst-case tail (CVaR₉₅) only")
+            sb_add = r1c.slider("Extra disruption delay ΔL (wks)", 0.5, 6.0, float(A["bom"]["lead_times_weeks"]["reroute_adder_weeks_default"].get(sb_scen, 2.5)), 0.5)
+            sb_rho = r1d.slider("Shared-failure correlation ρ", 0.0, 0.9, 0.3, 0.15, help="How strongly Primary & Backup fail together")
+
+            r2a, r2b, r2c, r2d = st.columns(4)
+            sb_bprem = r2a.slider("Backup cost premium (%)", 5, 80, 22, 5, help="Extra unit price paid to Backup vs Primary")
+            sb_dtratio = r2b.slider("Downtime / holding cost ratio", 10, 60, 35, 5, help="How painful a stockout is relative to holding a spare")
+            sb_bcap = r2c.slider("Backup capacity (units/wk)", 1, 8, 4, 1, help="Max units the Backup supplier can ship per week")
+            sb_split = r2d.slider("Static P2b Primary share (%)", 50, 90, int(best_sp * 100), 10, help="Compare P3 against 70/30, 80/20, etc.")
+
+            r3a, r3b = st.columns([1.2, 2.2])
+            sb_reps = r3a.slider("Replications (speed vs smoothness)", 4, 12, 6, 2)
+            sb_lp_mean = r3b.slider("Normal Primary lead time (weeks)", 2.0, 6.0, 4.0, 0.5)
+
+            if st.button("Run live simulation", type="primary"):
+                from dataclasses import replace
                 from src.eval.run_experiments import build_sku_from_cfg, build_scenarios, make_worlds
-                from src.opt.policies import make_p2b_static_dual, make_p3_cvar
+                from src.opt.policies import (
+                    make_p0_fixed_base_stock,
+                    make_p1_point_rul_blind,
+                    make_p2b_static_dual,
+                    make_p3_cvar,
+                )
                 from src.sim.plant_sim import load_unseen_units, simulate_policy
 
-                cfg = A["bom"]
-                wu = int(cfg["simulation"]["warmup_weeks"])
-                tot_w = wu + 40
-                scens = build_scenarios(A["risk_preds"], tot_w, wu, cfg)
-                sku_live = build_sku_from_cfg(cfg, 0, reroute_adder=add_in)
-                worlds = make_worlds(load_unseen_units(), sku_live, scens["red_sea"], tot_w, wu, 8, rho_in, 4242)
-                c_b = [simulate_policy("P2b", w, sku_live, make_p2b_static_dual(best_sp)).total_cost for w in worlds]
-                c_3 = [simulate_policy("P3", w, sku_live, make_p3_cvar(12, 32, 0.95, lam_in, seed=700 + i)).total_cost for i, w in enumerate(worlds)]
-                st.success(
-                    f"Red Sea live run — Mean cost: P2b {np.mean(c_b):,.0f} vs P3 {np.mean(c_3):,.0f} "
-                    f"({100*(np.mean(c_3)-np.mean(c_b))/np.mean(c_b):+.1f}%) · "
-                    f"Worst replication: P2b {np.max(c_b):,.0f} vs P3 {np.max(c_3):,.0f}"
-                )
+                with st.spinner("Solving weekly HiGHS CVaR₉₅ linear programs..."):
+                    cfg = A["bom"]
+                    wu = int(cfg["simulation"]["warmup_weeks"])
+                    tot_w = wu + 40
+                    scens = build_scenarios(A["risk_preds"], tot_w, wu, cfg)
+                    base_sku = build_sku_from_cfg(cfg, 0, reroute_adder=sb_add)
+                    sku_live = replace(
+                        base_sku,
+                        unit_cost_b=base_sku.unit_cost_p * (1.0 + sb_bprem / 100.0),
+                        downtime_cost=base_sku.holding_cost * float(sb_dtratio),
+                        cap_b=int(sb_bcap),
+                        l_p_mean=float(sb_lp_mean),
+                    )
+                    worlds = make_worlds(load_unseen_units(), sku_live, scens[sb_scen], tot_w, wu, int(sb_reps), sb_rho, 4242)
+                    sp = sb_split / 100.0
+
+                    res_map = {
+                        "P0": [simulate_policy("P0", w, sku_live, make_p0_fixed_base_stock()) for w in worlds],
+                        "P1": [simulate_policy("P1", w, sku_live, make_p1_point_rul_blind()) for w in worlds],
+                        f"P2b ({sb_split}/{100-sb_split})": [simulate_policy("P2b", w, sku_live, make_p2b_static_dual(sp)) for w in worlds],
+                        "P3 (ours)": [
+                            simulate_policy(
+                                "P3", w, sku_live,
+                                make_p3_cvar(12, 28, 0.95, sb_lam, seed=700 + i),
+                                record_trace=(i == 0),
+                            )
+                            for i, w in enumerate(worlds)
+                        ],
+                    }
+
+                    sb_rows = []
+                    for pname, rlist in res_map.items():
+                        cs = np.array([r.total_cost for r in rlist])
+                        sb_rows.append({
+                            "Policy": pname,
+                            "Mean Cost": float(cs.mean()),
+                            "Worst Run Cost": float(cs.max()),
+                            "Downtime (u·w)": float(np.mean([r.downtime_unit_weeks for r in rlist])),
+                            "Service Level": float(np.mean([r.service_level for r in rlist])),
+                            "Expedite %": float(np.mean([r.expedite_share for r in rlist])),
+                        })
+                    sb_df = pd.DataFrame(sb_rows)
+                    p2b_lbl = f"P2b ({sb_split}/{100-sb_split})"
+                    b_worst = sb_df.loc[sb_df["Policy"] == p2b_lbl, "Worst Run Cost"].iloc[0]
+                    p3_worst = sb_df.loc[sb_df["Policy"] == "P3 (ours)", "Worst Run Cost"].iloc[0]
+                    b_mean = sb_df.loc[sb_df["Policy"] == p2b_lbl, "Mean Cost"].iloc[0]
+                    p3_mean = sb_df.loc[sb_df["Policy"] == "P3 (ours)", "Mean Cost"].iloc[0]
+
+                    st.markdown(
+                        f"""
+                        <div class="kpi-strip">
+                          <div class="kpi-cell">
+                            <div class="kpi-lbl">Worst-Run Cost vs {p2b_lbl}</div>
+                            <div class="kpi-num {'kpi-num-good' if p3_worst <= b_worst else 'kpi-num-warn'}">{100*(p3_worst-b_worst)/b_worst:+.1f}%</div>
+                            <div class="kpi-sub">P3: {p3_worst:,.0f} &nbsp;|&nbsp; P2b: {b_worst:,.0f}</div>
+                          </div>
+                          <div class="kpi-cell">
+                            <div class="kpi-lbl">Mean Cost vs {p2b_lbl}</div>
+                            <div class="kpi-num {'kpi-num-good' if p3_mean <= b_mean else 'kpi-num-warn'}">{100*(p3_mean-b_mean)/b_mean:+.1f}%</div>
+                            <div class="kpi-sub">P3: {p3_mean:,.0f} &nbsp;|&nbsp; P2b: {b_mean:,.0f}</div>
+                          </div>
+                          <div class="kpi-cell">
+                            <div class="kpi-lbl">P3 Service Level</div>
+                            <div class="kpi-num">{100*sb_df.loc[sb_df['Policy']=='P3 (ours)','Service Level'].iloc[0]:.1f}%</div>
+                            <div class="kpi-sub">vs {p2b_lbl}: {100*sb_df.loc[sb_df['Policy']==p2b_lbl,'Service Level'].iloc[0]:.1f}%</div>
+                          </div>
+                          <div class="kpi-cell">
+                            <div class="kpi-lbl">P3 Expedite Share</div>
+                            <div class="kpi-num">{100*sb_df.loc[sb_df['Policy']=='P3 (ours)','Expedite %'].iloc[0]:.1f}%</div>
+                            <div class="kpi-sub">Backup +{sb_bprem}% · Cap {sb_bcap}/wk</div>
+                          </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    cl, cr = st.columns([1.2, 1.4])
+                    with cl:
+                        fig_sb = go.Figure()
+                        fig_sb.add_bar(name="Mean cost", x=sb_df["Policy"], y=sb_df["Mean Cost"], marker_color="#5B8FA8")
+                        fig_sb.add_bar(name="Worst-run cost", x=sb_df["Policy"], y=sb_df["Worst Run Cost"], marker_color=NAVY)
+                        fig_sb.update_layout(barmode="group", yaxis_title="Total cost")
+                        st.plotly_chart(style_fig(fig_sb, "Live comparison across policies", f"{scen_opts[sb_scen]} · {int(sb_reps)} CRN replications", 310), use_container_width=True)
+                    with cr:
+                        tr_live = pd.DataFrame(res_map["P3 (ours)"][0].weekly_trace)
+                        fig_lt = go.Figure()
+                        fig_lt.add_bar(x=tr_live["week"], y=tr_live["q_primary"], name="Primary", marker_color=NAVY)
+                        fig_lt.add_bar(x=tr_live["week"], y=tr_live["q_backup"], name="Backup", marker_color="#5B8FA8")
+                        fig_lt.add_bar(x=tr_live["week"], y=tr_live["q_expedite"], name="Expedite", marker_color=RUST)
+                        fig_lt.update_layout(barmode="stack", yaxis_title="Units ordered", xaxis_title="Week")
+                        st.plotly_chart(style_fig(fig_lt, "Live P3 weekly order split", "Sample replication #0 under your parameters", 310), use_container_width=True)
+
+                    st.dataframe(
+                        sb_df.style.format({
+                            "Mean Cost": "{:,.0f}", "Worst Run Cost": "{:,.0f}",
+                            "Downtime (u·w)": "{:.2f}", "Service Level": "{:.1%}", "Expedite %": "{:.1%}",
+                        }),
+                        use_container_width=True, hide_index=True,
+                    )
 
     # ---- TAB 2: Policies & Cost ----
     with tab2:
